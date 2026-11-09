@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login .card { width: min(420px, 100%); padding: 28px; display: grid; gap: 14px; }
+    .login h1 { font-size: 40px; }
+    .top { background: var(--yellow); border-bottom: var(--bw) solid var(--ink); }
+    .top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+    .top h1 { font-size: 30px; }
+    nav.tabs { display: flex; gap: 10px; flex-wrap: wrap; padding: 20px 0 6px; }
+    nav.tabs button { border: var(--bw) solid var(--ink); background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+    nav.tabs button .ico { width: 18px; height: 18px; }
+    nav.tabs button.on { background: var(--ink); color: var(--yellow); }
+    nav.tabs button b { background: var(--pink); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; padding: 0 7px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 22px; }
+    .stats .card { padding: 14px 16px; box-shadow: var(--sh-s); }
+    .stats .card:nth-child(1) { background: #ffe2ee; } .stats .card:nth-child(2) { background: #d9f6f2; } .stats .card:nth-child(3) { background: #fff1bf; } .stats .card:nth-child(4) { background: #e8e0ff; } .stats .card:nth-child(5) { background: #ffd9c4; }
+    .stats b { display: block; font-family: "Space Mono"; font-size: 26px; }
+    .stats small { font-weight: 700; }
+    .pane { display: none; padding: 18px 0 50px; }
+    .pane.on { display: block; }
+
+    /* Kasir */
+    .kasir { display: grid; grid-template-columns: 1.3fr .7fr; gap: 24px; align-items: start; }
+    .kasir .card { padding: 22px; display: grid; gap: 14px; }
+    .kasir h2 { font-size: 30px; }
+    .irow { display: grid; grid-template-columns: 1fr 120px 110px 44px; gap: 10px; align-items: center; }
+    .irow .sub { font-family: "Space Mono"; font-weight: 700; text-align: right; }
+    .irow button.del { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; }
+    .quick { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick button { border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 4px 12px; font-weight: 700; font-size: 14px; }
+    .ring { position: sticky; top: 14px; background: var(--ink) !important; color: var(--cream); }
+    .ring .r { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+    .ring .big { font-family: "Space Mono"; font-size: 34px; font-weight: 700; color: var(--yellow); }
+    .ring .input { background: var(--cream); }
+    .ring .field > span { color: var(--yellow); }
+
+    /* Papan */
+    .board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 16px; overflow-x: auto; padding: 4px 6px 12px 2px; }
+    .col { border: var(--bw) solid var(--ink); border-radius: 18px; background: #fff; min-height: 300px; display: flex; flex-direction: column; }
+    .col > h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: var(--bw) solid var(--ink); font-size: 18px; border-radius: 15px 15px 0 0; }
+    .col > h3 span { display: flex; align-items: center; gap: 8px; }
+    .col > h3 b { font-family: "Space Mono"; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 0 8px; font-size: 13px; }
+    .col .list { padding: 12px; display: grid; gap: 12px; align-content: start; }
+    .oc { border: 2px solid var(--ink); border-radius: 14px; padding: 12px; background: var(--cream); display: grid; gap: 6px; cursor: pointer; }
+    .oc:hover { box-shadow: 3px 3px 0 var(--ink); }
+    .oc .h { display: flex; justify-content: space-between; gap: 6px; font-family: "Space Mono"; font-size: 12px; font-weight: 700; }
+    .oc .n { font-weight: 800; font-size: 17px; line-height: 1.1; }
+    .oc .d { font-size: 13px; color: var(--muted); }
+    .oc .f { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .oc .btn { min-height: 34px; padding: 0 12px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
+
+    /* Cari & jemput & laporan */
+    .rows { display: grid; gap: 12px; }
+    .rowc { padding: 14px 18px; display: grid; grid-template-columns: 150px 1fr 140px 130px 120px; gap: 12px; align-items: center; cursor: pointer; box-shadow: var(--sh-s); }
+    .rowc .mono { font-size: 13px; }
+    .jrow { padding: 16px 18px; display: grid; grid-template-columns: 1fr 1.6fr 160px auto; gap: 14px; align-items: center; box-shadow: var(--sh-s); }
+    .jrow .act { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .lapbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 20px; }
+    .lapbar .field { width: 180px; }
+    .lgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .lgrid .card { padding: 16px; box-shadow: var(--sh-s); }
+    .lgrid b { display: block; font-family: "Space Mono"; font-size: 24px; }
+    .chart { padding: 20px; margin-top: 22px; }
+    .bars { display: flex; align-items: flex-end; gap: 4px; height: 220px; border-bottom: var(--bw) solid var(--ink); margin-top: 14px; }
+    .bars div { flex: 1; background: var(--teal); border: 2px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0; min-width: 4px; position: relative; }
+    .bars div:nth-child(3n+2) { background: var(--pink); } .bars div:nth-child(3n) { background: var(--yellow); }
+    .bars div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 11px; font-family: "Space Mono"; padding: 2px 6px; border-radius: 6px; white-space: nowrap; margin-bottom: 4px; z-index: 2; }
+    .xax { display: flex; justify-content: space-between; font-family: "Space Mono"; font-size: 11px; margin-top: 6px; }
+    .l3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px; margin-top: 22px; }
+    .l3 .card { padding: 18px; }
+    .l3 h3 { font-size: 22px; margin-bottom: 10px; }
+    .tr { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 2px dotted var(--ink); font-size: 14px; }
+    .meter { height: 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; margin-top: 4px; overflow: hidden; }
+    .meter i { display: block; height: 100%; background: var(--blue); }
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .kasir, .l3 { grid-template-columns: 1fr; }
+      .ring { position: static; }
+      .lgrid { grid-template-columns: 1fr 1fr; }
+      .rowc { grid-template-columns: 1fr auto; }
+      .rowc .x { display: none; }
+      .jrow { grid-template-columns: 1fr; }
+      .jrow .act { justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .irow { grid-template-columns: 1fr 90px 44px; }
+      .irow .sub { grid-column: 1 / 3; text-align: left; }
+      .irow .del { grid-row: 1; grid-column: 3; }
+      .board { grid-template-columns: repeat(5, 260px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form class="card" id="fLogin">
+      <div style="display:flex;gap:6px" id="ornLogin"></div>
+      <h1>Halo, kasir!</h1>
+      <div class="muted">Masuk untuk membuat nota dan mengatur cucian.</div>
+      <input class="input" type="password" name="password" placeholder="Password admin" required autocomplete="current-password">
+      <button class="btn" id="btnLogin">Masuk</button>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <div class="top"><div class="wrap">
+      <h1 id="judul">Laundry</h1>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm w" href="<?= urlApp ?>" target="_blank">Halaman pelanggan</a><button class="btn sm w" id="btnKeluar">Keluar</button></div>
+    </div></div>
+    <div class="wrap">
+      <div class="stats" id="stats"></div>
+      <nav class="tabs" id="tabs">
+        <button data-t="kasir" class="on" data-i="plus">Nota baru</button>
+        <button data-t="papan" data-i="shirt">Papan cucian</button>
+        <button data-t="cari" data-i="search">Cari nota</button>
+        <button data-t="jemput" data-i="truck">Jemput <b id="nJemput">0</b></button>
+        <button data-t="lap" data-i="wallet">Laporan</button>
+      </nav>
+
+      <section class="pane on" id="p-kasir">
+        <div class="kasir">
+          <div class="card">
+            <h2>Nota baru</h2>
+            <div class="grid2">
+              <label class="field"><span>Nama pelanggan</span><input class="input" id="kNama" list="dlPel" autocomplete="off"></label>
+              <label class="field"><span>No HP / WA</span><input class="input mono" id="kHp" inputmode="tel" placeholder="08xx"></label>
+            </div>
+            <datalist id="dlPel"></datalist>
+            <div class="field"><span>Layanan</span></div>
+            <div id="items" style="display:grid;gap:10px;margin-top:-6px"></div>
+            <div class="quick" id="quick"></div>
+            <div class="grid2">
+              <label class="field"><span>Parfum</span><select class="input" id="kParfum"></select></label>
+              <label class="field"><span>Catatan</span><input class="input" id="kCatatan" maxlength="160" placeholder="misal: pisahkan baju putih"></label>
+            </div>
+          </div>
+          <div class="card ring">
+            <div class="r"><span>Subtotal</span><b class="mono" id="rSub">Rp0</b></div>
+            <label class="field"><span>Diskon (Rp)</span><input class="input mono" id="kDiskon" type="number" min="0" step="500" value="0"></label>
+            <div class="r"><span>Total</span></div>
+            <div class="big" id="rTotal">Rp0</div>
+            <div class="grid2">
+              <label class="field"><span>Bayar sekarang</span><input class="input mono" id="kBayar" type="number" min="0" step="500" value="0"></label>
+              <label class="field"><span>Metode</span><select class="input" id="kMetode"></select></label>
+            </div>
+            <div class="quick"><button type="button" id="qLunas">Lunas</button><button type="button" id="qNanti">Bayar nanti</button></div>
+            <div class="r"><span>Perkiraan jadi</span><b id="rEst">-</b></div>
+            <button class="btn y" id="btnSimpan">Simpan &amp; cetak nota</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-papan"><div class="board" id="board"></div></section>
+
+      <section class="pane" id="p-cari">
+        <div style="display:flex;gap:10px;margin-bottom:18px;max-width:640px"><input class="input" id="qCari" placeholder="Nomor nota, nama, atau nomor HP"><button class="btn b" id="btnCari">Cari</button></div>
+        <div class="rows" id="hasilCari"></div>
+      </section>
+
+      <section class="pane" id="p-jemput"><div class="rows" id="jemput"></div></section>
+
+      <section class="pane" id="p-lap">
+        <div class="lapbar">
+          <label class="field"><span>Dari</span><input class="input" type="date" id="lDari"></label>
+          <label class="field"><span>Sampai</span><input class="input" type="date" id="lSampai"></label>
+          <button class="btn b" id="btnLap">Tampilkan</button>
+          <button class="btn w" id="btnCsv"><span id="icDl"></span>CSV</button>
+        </div>
+        <div id="lap"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="dNota">
+    <div class="dhead"><span id="dnJudul">Nota</span><button type="button" onclick="this.closest('dialog').close()" aria-label="Tutup"></button></div>
+    <div class="dbody" id="dnBody"></div>
+  </dialog>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOKEN = null, K = null, URL_APP = '<?= urlApp ?>', urut = 0;
+    try { TOKEN = sessionStorage.getItem('tok_laundry'); } catch (e) {}
+    $$('dialog .dhead button').forEach(function (b) { b.innerHTML = IK.x; });
+    $$('#tabs button').forEach(function (b) { b.insertAdjacentHTML('afterbegin', IK[b.dataset.i]); });
+    $('#ornLogin').innerHTML = ORN.zig('#ff5fa2'); $('#icDl').innerHTML = IK.dl;
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', e.target.password.value).then(function (t) { TOKEN = t; try { sessionStorage.setItem('tok_laundry', t); } catch (x) {} return muat(true); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnKeluar').onclick = function () { try { sessionStorage.removeItem('tok_laundry'); } catch (x) {} location.reload(); };
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    function muat(awal) {
+      return rpc('getKasir', TOKEN).then(function (d) {
+        K = d; $('#vLogin').hidden = true; $('#vApp').hidden = false; $('#judul').textContent = d.nama;
+        $('#stats').innerHTML = '<div class="card"><b>' + d.angka.masukHariIni + '</b><small>nota hari ini</small></div><div class="card"><b>' + angka(d.angka.kgHariIni) + ' kg</b><small>cucian masuk</small></div>' +
+          '<div class="card"><b>' + rupiah(d.angka.kasHariIni) + '</b><small>kas masuk hari ini</small></div><div class="card"><b>' + d.angka.siap + '</b><small>siap diambil</small></div><div class="card"><b>' + d.angka.telat + '</b><small>lewat estimasi</small></div>';
+        $('#dlPel').innerHTML = d.pelanggan.map(function (p) { return '<option value="' + esc(p.nama) + '">' + esc(p.hp) + ' &middot; ' + p.n + 'x</option>'; }).join('');
+        if (awal) {
+          $('#kParfum').innerHTML = d.parfum.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('');
+          $('#kMetode').innerHTML = d.metode.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('');
+          $('#quick').innerHTML = d.layanan.map(function (l) { return '<button type="button" data-k="' + esc(l.kode) + '">+ ' + esc(l.nama) + '</button>'; }).join('');
+          if (!$$('.irow').length) tambahItem(d.layanan[0].kode, 3);
+          var t = new Date(); $('#lSampai').value = d.hariIni; $('#lDari').value = d.hariIni.slice(0, 8) + '01';
+        }
+        papan(); jemput(); hitung();
+      }).catch(gagal);
+    }
+
+    // ---------- Kasir ----------
+    function tambahItem(kode, qty) {
+      var id = 'i' + (urut++), opsi = K.layanan.map(function (l) { return '<option value="' + esc(l.kode) + '"' + (l.kode === kode ? ' selected' : '') + '>' + esc(l.nama) + ' / ' + rupiah(l.harga) + ' per ' + esc(l.satuan) + '</option>'; }).join('');
+      $('#items').insertAdjacentHTML('beforeend', '<div class="irow" id="' + id + '"><select class="input">' + opsi + '</select><input class="input mono" type="number" min="0.1" step="0.1" value="' + qty + '"><span class="sub">Rp0</span><button type="button" class="del" aria-label="Hapus">' + IK.trash + '</button></div>');
+      sesuaikan($('#' + id)); hitung();
+    }
+    function sesuaikan(row) { var l = layanan(row.querySelector('select').value), i = row.querySelector('input'); i.step = l.satuan === 'kg' ? '0.1' : '1'; i.placeholder = l.satuan; if (l.satuan === 'pcs') i.value = Math.max(1, Math.round(+i.value || 1)); }
+    function layanan(k) { return K.layanan.filter(function (l) { return l.kode === k; })[0]; }
+    function itemList() { return $$('.irow').map(function (r) { return { kode: r.querySelector('select').value, qty: Number(r.querySelector('input').value) }; }); }
+    function hitung() {
+      if (!K) return;
+      var sub = 0, jam = 0;
+      $$('.irow').forEach(function (r) {
+        var l = layanan(r.querySelector('select').value), q = Number(r.querySelector('input').value) || 0;
+        var tagih = l.satuan === 'kg' ? Math.max(q, K.minimalKg) : q, s = Math.round(tagih * l.harga);
+        r.querySelector('.sub').textContent = rupiah(s) + (l.satuan === 'kg' && q > 0 && q < K.minimalKg ? '*' : '');
+        sub += s; jam = Math.max(jam, l.jam);
+      });
+      var disk = Math.min(sub, Math.max(0, Number($('#kDiskon').value) || 0)), tot = sub - disk;
+      $('#rSub').textContent = rupiah(sub); $('#rTotal').textContent = rupiah(tot);
+      if (Number($('#kBayar').value) > tot) $('#kBayar').value = tot;
+      var e = new Date(Date.now() + jam * 3600000);
+      $('#rEst').textContent = jam ? tglJam(e.getFullYear() + '-' + ('0' + (e.getMonth() + 1)).slice(-2) + '-' + ('0' + e.getDate()).slice(-2) + ' ' + ('0' + e.getHours()).slice(-2) + ':' + ('0' + e.getMinutes()).slice(-2)) : '-';
+      return tot;
+    }
+    $('#items').addEventListener('input', function (e) { var r = e.target.closest('.irow'); if (e.target.tagName === 'SELECT') sesuaikan(r); hitung(); });
+    $('#items').addEventListener('change', function (e) { var r = e.target.closest('.irow'); if (e.target.tagName === 'SELECT') sesuaikan(r); hitung(); });
+    $('#items').addEventListener('click', function (e) { var b = e.target.closest('.del'); if (b) { b.closest('.irow').remove(); hitung(); } });
+    $('#quick').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) tambahItem(b.dataset.k, layanan(b.dataset.k).satuan === 'kg' ? 3 : 1); });
+    ['#kDiskon', '#kBayar'].forEach(function (s) { $(s).oninput = hitung; });
+    $('#qLunas').onclick = function () { $('#kBayar').value = hitung(); };
+    $('#qNanti').onclick = function () { $('#kBayar').value = 0; };
+    $('#kNama').addEventListener('change', function () {
+      var p = K.pelanggan.filter(function (x) { return x.nama === $('#kNama').value; })[0];
+      if (p && !$('#kHp').value) $('#kHp').value = '0' + p.hp.slice(2);
+    });
+    $('#btnSimpan').onclick = function () {
+      var b = $('#btnSimpan'); b.disabled = true;
+      rpc('buatNota', TOKEN, { nama: $('#kNama').value, hp: $('#kHp').value, items: itemList(), diskon: $('#kDiskon').value, bayar: $('#kBayar').value, metode: $('#kMetode').value, parfum: $('#kParfum').value, catatan: $('#kCatatan').value })
+        .then(function (n) {
+          toast('Nota ' + n.nota + ' tersimpan.');
+          ['#kNama', '#kHp', '#kCatatan'].forEach(function (s) { $(s).value = ''; }); $('#kDiskon').value = 0; $('#kBayar').value = 0;
+          $('#items').innerHTML = ''; tambahItem(K.layanan[0].kode, 3);
+          n.status = 'Diterima'; n.riwayat = ''; n.bayar = []; n.rincian = n.item.map(function (i) { return i.nama + ' ' + angka(i.qty) + ' ' + i.satuan; }).join(', ');
+          bukaNota(n, true); muat();
+        }).catch(gagal).then(function () { b.disabled = false; });
+    };
+
+    // ---------- Struk & detail ----------
+    function waPesan(n) {
+      var link = URL_APP + '?nota=' + n.nota;
+      if (n.status === 'Siap Diambil') return 'Halo ' + n.nama + ', cucian nota ' + n.nota + ' sudah SIAP DIAMBIL di ' + K.nama + '.' + (n.sisa ? ' Sisa tagihan ' + rupiah(n.sisa) + '.' : ' Sudah lunas.') + ' Terima kasih!';
+      return 'Halo ' + n.nama + ', cucian kamu sudah kami terima.\nNota: ' + n.nota + '\nTotal: ' + rupiah(n.total) + (n.sisa ? ' (sisa ' + rupiah(n.sisa) + ')' : ' (lunas)') + '\nPerkiraan jadi: ' + tglJam(n.estimasi) + '\n\nPantau status cucian: ' + link + '\n(4 digit terakhir nomor HP kamu dipakai untuk cek)';
+    }
+    function struk(n) {
+      return '<div class="struk print-area"><h4>' + esc(K.nama) + '</h4><div class="c">' + esc(K.alamat) + '</div><hr>' +
+        '<div class="r"><span>Nota</span><b>' + esc(n.nota) + '</b></div><div class="r"><span>Masuk</span><span>' + esc(n.masuk) + '</span></div><div class="r"><span>Pelanggan</span><span>' + esc(n.nama) + '</span></div><hr>' +
+        n.item.map(function (i) { return '<div>' + esc(i.nama) + '</div><div class="r"><span>' + angka(i.tagih || i.qty) + ' ' + esc(i.satuan) + ' x ' + rupiah(i.harga) + '</span><span>' + rupiah(i.subtotal) + '</span></div>'; }).join('') + '<hr>' +
+        (n.diskon ? '<div class="r"><span>Diskon</span><span>-' + rupiah(n.diskon) + '</span></div>' : '') +
+        '<div class="r"><b>TOTAL</b><b>' + rupiah(n.total) + '</b></div><div class="r"><span>Dibayar</span><span>' + rupiah(n.dibayar) + '</span></div><div class="r"><span>Sisa</span><span>' + rupiah(n.sisa) + '</span></div><hr>' +
+        '<div class="r"><span>Jadi</span><b>' + esc(n.estimasi) + '</b></div>' + (n.parfum ? '<div class="r"><span>Parfum</span><span>' + esc(n.parfum) + '</span></div>' : '') + (n.catatan ? '<div>Catatan: ' + esc(n.catatan) + '</div>' : '') +
+        '<hr><div class="c">Cek status: ' + esc(URL_APP.replace(/^https?:\/\//, '').slice(0, 34)) + '...<br>Simpan nota ini. Terima kasih!</div></div>';
+    }
+    function bukaNota(n, baru) {
+      $('#dnJudul').textContent = (baru ? 'Nota tersimpan: ' : '') + n.nota;
+      var idx = K.status.indexOf(n.status), next = K.status[idx + 1];
+      var h = struk(n) +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y sm" onclick="window.print()">' + IK.printer + 'Cetak</button>' +
+        '<a class="btn t sm" target="_blank" href="https://wa.me/' + esc(n.hp) + '?text=' + encodeURIComponent(waPesan(n)) + '">' + IK.msg + 'Kirim WA</a>' +
+        (next && !(next === 'Diambil' && n.sisa) ? '<button class="btn sm" data-maju="' + esc(next) + '">' + IK.arrow + esc(next) + '</button>' : '') + '</div>';
+      if (n.sisa > 0) h += '<div class="card" style="padding:14px;display:grid;gap:10px;box-shadow:var(--sh-s)"><b>Terima pembayaran (sisa ' + rupiah(n.sisa) + ')</b><div class="grid2"><input class="input mono" id="byJ" type="number" value="' + n.sisa + '" min="0"><select class="input" id="byM">' + K.metode.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></div><button class="btn b sm" id="btnBayar">' + IK.wallet + 'Simpan pembayaran</button></div>';
+      if (n.riwayat) h += '<div class="mono" style="font-size:12px">' + n.riwayat.split('|').map(function (s) { var p = s.split('@'); return esc(p[0]) + ' &middot; ' + esc(p[1]); }).join('<br>') + '</div>';
+      $('#dnBody').innerHTML = h;
+      var mj = $('#dnBody [data-maju]'); if (mj) mj.onclick = function () { majukan(n.nota, mj.dataset.maju, true); };
+      var by = $('#btnBayar'); if (by) by.onclick = function () {
+        by.disabled = true;
+        rpc('bayar', TOKEN, n.nota, $('#byJ').value, $('#byM').value).then(function (r) { toast('Pembayaran tersimpan. Sisa ' + rupiah(r.sisa) + '.'); detail(n.nota); muat(); }).catch(gagal).then(function () { by.disabled = false; });
+      };
+      if (!$('#dNota').open) $('#dNota').showModal();
+    }
+    function detail(nota) { rpc('getNota', TOKEN, nota).then(function (n) { bukaNota(n, false); }).catch(gagal); }
+    function majukan(nota, st, dariDialog) {
+      rpc('setStatus', TOKEN, nota, st).then(function () { toast(nota + ': ' + st); muat(); if (dariDialog) detail(nota); }).catch(gagal);
+    }
+
+    // ---------- Papan ----------
+    var WARNA = { 'Diterima': 'var(--lilac)', 'Dicuci': '#8fe3d9', 'Dikeringkan': 'var(--yellow)', 'Disetrika': '#ffc49c', 'Siap Diambil': 'var(--pink)' };
+    function papan() {
+      $('#board').innerHTML = K.status.slice(0, 5).map(function (s, i) {
+        var list = K.aktif.filter(function (o) { return o.status === s; }), next = K.status[i + 1];
+        return '<div class="col"><h3 style="background:' + WARNA[s] + '"><span>' + IK_STATUS[s] + esc(s) + '</span><b>' + list.length + '</b></h3><div class="list">' + (list.length ? list.map(function (o) {
+          var telat = i < 4 && o.estimasi < K.sekarang;
+          var tombol = next === 'Diambil' && o.sisa ? '<button class="btn b" data-nota="' + esc(o.nota) + '">Lunasi</button>' : '<button class="btn ' + (next === 'Diambil' ? 't' : 'y') + '" data-maju="' + esc(next) + '" data-n="' + esc(o.nota) + '">' + esc(next === 'Siap Diambil' ? 'Siap' : next) + '</button>';
+          return '<div class="oc" data-nota="' + esc(o.nota) + '"><div class="h"><span>' + esc(o.nota.slice(3)) + '</span><span>' + (o.kg ? angka(o.kg) + ' kg' : '') + '</span></div><div class="n">' + esc(o.nama) + '</div><div class="d">' + esc(o.rincian) + '</div>' +
+            '<div class="f"><span class="pill ' + (telat ? 'telat' : '') + '">' + IK.clock.replace('class="ico"', 'class="ico" style="width:13px;height:13px"') + esc(tglJam(o.estimasi)) + '</span>' + (o.sisa ? '<span class="pill utang">' + rupiah(o.sisa) + '</span>' : '<span class="pill lunas">lunas</span>') + '</div>' +
+            '<div class="f">' + (s === 'Siap Diambil' ? '<a class="btn w" target="_blank" href="https://wa.me/' + esc(o.hp) + '?text=' + encodeURIComponent(waPesan(o)) + '">' + IK.msg + 'WA</a>' : '<span></span>') + tombol + '</div></div>';
+        }).join('') : '<div class="muted" style="font-size:14px">Kosong</div>') + '</div></div>';
+      }).join('');
+    }
+    $('#board').addEventListener('click', function (e) {
+      var m = e.target.closest('[data-maju]'); if (m) { e.stopPropagation(); m.disabled = true; majukan(m.dataset.n, m.dataset.maju); return; }
+      if (e.target.closest('a')) return;
+      var c = e.target.closest('[data-nota]'); if (c) detail(c.dataset.nota);
+    });
+
+    // ---------- Cari ----------
+    function cari() {
+      rpc('cariNota', TOKEN, $('#qCari').value).then(function (r) {
+        $('#hasilCari').innerHTML = r.length ? r.map(function (o) {
+          return '<div class="card rowc" data-nota="' + esc(o.nota) + '"><span class="mono"><b>' + esc(o.nota) + '</b><br>' + esc(tglJam(o.masuk)) + '</span><span><b>' + esc(o.nama) + '</b><br><span class="muted" style="font-size:13px">' + esc(o.rincian) + '</span></span>' +
+            '<span class="x mono">' + rupiah(o.total) + '</span><span class="x">' + (o.sisa ? '<span class="pill utang">sisa ' + rupiah(o.sisa) + '</span>' : '<span class="pill lunas">lunas</span>') + '</span><span><span class="pill ' + stCls(o.status) + '">' + esc(o.status) + '</span></span></div>';
+        }).join('') : '<div class="muted">Tidak ada nota yang cocok.</div>';
+      }).catch(gagal);
+    }
+    $('#btnCari').onclick = cari; $('#qCari').addEventListener('keydown', function (e) { if (e.key === 'Enter') cari(); });
+    $('#hasilCari').addEventListener('click', function (e) { var c = e.target.closest('[data-nota]'); if (c) detail(c.dataset.nota); });
+
+    // ---------- Jemput ----------
+    function jemput() {
+      $('#nJemput').textContent = K.jemput.length;
+      $('#jemput').innerHTML = K.jemput.length ? K.jemput.map(function (j) {
+        var pesan = 'Halo ' + j.nama + ', kurir ' + K.nama + ' akan menjemput cucian ' + tglJam(j.tanggal) + ' jam ' + j.jam + '. Mohon disiapkan ya.';
+        return '<div class="card jrow"><span><b>' + esc(j.nama) + '</b><br><span class="mono" style="font-size:13px">' + esc(j.id) + '</span> <span class="pill ' + (j.status === 'Baru' ? 'st-Siap' : 'st-Dicuci') + '">' + esc(j.status) + '</span></span>' +
+          '<span>' + esc(j.alamat) + (j.catatan ? '<br><span class="muted" style="font-size:13px">' + esc(j.catatan) + '</span>' : '') + '</span><span class="mono" style="font-size:14px"><b>' + esc(tglJam(j.tanggal)) + '</b><br>' + esc(j.jam) + '</span>' +
+          '<span class="act"><a class="btn sm t" target="_blank" href="https://wa.me/' + esc(j.hp) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'WA</a>' +
+          (j.status === 'Baru' ? '<button class="btn sm y" data-j="' + esc(j.id) + '" data-s="Dijadwalkan">Jadwalkan</button>' : '') +
+          '<button class="btn sm" data-j="' + esc(j.id) + '" data-s="Selesai">Selesai</button><button class="btn sm w" data-j="' + esc(j.id) + '" data-s="Batal">Batal</button></span></div>';
+      }).join('') : '<div class="muted">Belum ada permintaan jemput.</div>';
+    }
+    $('#jemput').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-j]'); if (!b) return; b.disabled = true;
+      rpc('setJemput', TOKEN, b.dataset.j, b.dataset.s).then(function () { toast('Permintaan jemput: ' + b.dataset.s); muat(); }).catch(gagal);
+    });
+
+    // ---------- Laporan ----------
+    function laporan() {
+      rpc('getLaporan', TOKEN, $('#lDari').value, $('#lSampai').value).then(function (L) {
+        var a = L.angka, mx = Math.max.apply(null, L.perHari.map(function (d) { return d.omzet; }).concat([1]));
+        var mxL = Math.max.apply(null, L.layanan.map(function (l) { return l.rupiah; }).concat([1])), totM = L.metode.reduce(function (s, m) { return s + m.jumlah; }, 0) || 1;
+        $('#lap').innerHTML = '<div class="lgrid"><div class="card" style="background:#ffe2ee"><b>' + rupiah(a.omzet) + '</b>omzet (' + a.nota + ' nota)</div><div class="card" style="background:#d9f6f2"><b>' + rupiah(a.kasMasuk) + '</b>kas masuk</div>' +
+          '<div class="card" style="background:#fff1bf"><b>' + angka(a.kg) + ' kg</b>cucian kiloan</div><div class="card" style="background:#e8e0ff"><b>' + rupiah(a.piutang) + '</b>piutang (semua nota)</div></div>' +
+          '<div class="card chart"><h3 style="font-size:22px">Omzet per hari</h3><div class="bars">' + L.perHari.map(function (d) { return '<div style="height:' + Math.max(2, d.omzet / mx * 100) + '%" data-t="' + esc(tglJam(d.tanggal)) + ': ' + rupiah(d.omzet) + ' / ' + d.nota + ' nota"></div>'; }).join('') + '</div>' +
+          '<div class="xax"><span>' + esc(tglJam(L.dari)) + '</span><span>rata-rata ' + rupiah(a.rataNota) + ' per nota</span><span>' + esc(tglJam(L.sampai)) + '</span></div></div>' +
+          '<div class="l3"><div class="card"><h3>Per layanan</h3>' + L.layanan.map(function (l) { return '<div class="tr" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(l.nama) + ' <span class="mono muted">' + angka(l.qty) + ' ' + esc(l.satuan) + '</span></span><b class="mono">' + rupiah(l.rupiah) + '</b></div><div class="meter"><i style="width:' + (l.rupiah / mxL * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
+          '<div class="card"><h3>Metode bayar</h3>' + L.metode.map(function (m) { return '<div class="tr"><span>' + esc(m.metode) + '</span><b class="mono">' + rupiah(m.jumlah) + ' &middot; ' + Math.round(m.jumlah / totM * 100) + '%</b></div>'; }).join('') + (a.diskon ? '<div class="tr"><span>Total diskon</span><b class="mono">' + rupiah(a.diskon) + '</b></div>' : '') + '</div>' +
+          '<div class="card"><h3>Pelanggan setia</h3>' + L.pelanggan.map(function (p, i) { return '<div class="tr"><span>' + (i + 1) + '. ' + esc(p.nama) + ' <span class="muted mono">' + p.n + 'x</span></span><b class="mono">' + rupiah(p.total) + '</b></div>'; }).join('') + '</div></div>';
+      }).catch(gagal);
+    }
+    $('#btnLap').onclick = laporan;
+    $('#btnCsv').onclick = function () {
+      rpc('eksporOrder', TOKEN, $('#lDari').value, $('#lSampai').value).then(function (csv) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'nota-laundry-' + $('#lDari').value + '.csv'; a.click();
+      }).catch(gagal);
+    };
+
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
+      if (b.dataset.t === 'lap') laporan();
+    });
+
+    if (TOKEN) muat(true);
+  </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    header.nav { padding: 18px 0; }
+    header.nav .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
+    .logo i { width: 40px; height: 40px; border: var(--bw) solid var(--ink); border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0 var(--ink); }
+    .logo i .ico { width: 20px; height: 20px; }
+    .hero { position: relative; padding: 30px 0 60px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; position: relative; }
+    .hero h1 { font-size: clamp(46px, 7vw, 92px); }
+    .hero h1 .hl { background: var(--yellow); padding: 0 10px; border: var(--bw) solid var(--ink); border-radius: 14px; display: inline-block; transform: rotate(-2deg); box-shadow: var(--sh-s); margin: 6px 0; }
+    .hero h1 .pk { color: var(--pink); -webkit-text-stroke: 2px var(--ink); }
+    .hero p.lead { font-size: 19px; max-width: 520px; margin: 20px 0 22px; font-weight: 500; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .meta span { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; }
+    .meta .ico { width: 16px; height: 16px; }
+    .orn { position: absolute; pointer-events: none; }
+    .o1 { top: -10px; right: 46%; } .o2 { bottom: 10px; left: -4px; } .o3 { top: 20px; right: 0; }
+    .blob { position: absolute; width: 90px; height: 90px; border: var(--bw) solid var(--ink); border-radius: 50%; background: var(--lilac); right: 38%; bottom: -10px; z-index: -1; }
+    .tri { position: absolute; width: 0; height: 0; border-left: 32px solid transparent; border-right: 32px solid transparent; border-bottom: 56px solid var(--teal); left: 44%; top: -30px; transform: rotate(18deg); }
+    .lacak { padding: 24px; position: relative; background: #fff; transform: rotate(1deg); }
+    .lacak h2 { font-size: 32px; margin-bottom: 4px; }
+    .lacak form { display: grid; gap: 12px; margin-top: 16px; }
+    .lacak .sticker { position: absolute; top: -22px; right: 20px; background: var(--pink); border: var(--bw) solid var(--ink); border-radius: 999px; padding: 4px 14px; font-family: "Space Mono"; font-weight: 700; font-size: 13px; transform: rotate(6deg); }
+
+    .strip { background: var(--ink); color: var(--cream); padding: 18px 0; border-top: var(--bw) solid var(--ink); border-bottom: var(--bw) solid var(--ink); }
+    .strip .wrap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+    .strip .live { font-family: "Space Mono"; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 8px; }
+    .strip .live i { width: 12px; height: 12px; border-radius: 50%; background: var(--pink); animation: kedip 1.2s infinite; }
+    @keyframes kedip { 50% { opacity: .2; } }
+    .mesin { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mesin span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 14px; border: 2px solid var(--cream); }
+    .mesin b { min-width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); font-family: "Space Mono"; font-size: 13px; }
+
+    section { padding: 56px 0 10px; }
+    .shead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+    .shead h2 { font-size: clamp(36px, 5vw, 60px); }
+    .shead p { margin: 8px 0 0; max-width: 520px; font-weight: 500; }
+    .harga { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+    .hc { padding: 20px; display: grid; gap: 8px; align-content: start; position: relative; }
+    .hc:nth-child(4n+1) { background: #ffe2ee; } .hc:nth-child(4n+2) { background: #d9f6f2; } .hc:nth-child(4n+3) { background: #fff1bf; } .hc:nth-child(4n) { background: #e8e0ff; }
+    .hc h3 { font-size: 24px; padding-right: 46px; }
+    .hc .pr { font-family: "Space Mono"; font-weight: 700; font-size: 26px; }
+    .hc .pr small { font-size: 14px; font-weight: 400; }
+    .hc .du { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+    .hc .du .ico { width: 16px; height: 16px; }
+    .hc .kd { position: absolute; top: 14px; right: 14px; font-family: "Space Mono"; font-size: 12px; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; background: #fff; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    .calc, .jemput { padding: 24px; display: grid; gap: 14px; align-content: start; }
+    .calc h3, .jemput h3 { font-size: 30px; display: flex; align-items: center; gap: 10px; }
+    .calc h3 i, .jemput h3 i { width: 46px; height: 46px; border: var(--bw) solid var(--ink); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--yellow); transform: rotate(-6deg); }
+    .jemput h3 i { background: var(--teal); transform: rotate(6deg); }
+    .crow { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+    .ctotal { display: flex; justify-content: space-between; align-items: baseline; border-top: var(--bw) dashed var(--ink); padding-top: 12px; }
+    .ctotal b { font-family: "Space Mono"; font-size: 30px; }
+    .hp { position: absolute; left: -9999px; }
+
+    /* Hasil lacak */
+    .hasil { margin-top: 30px; padding: 26px; }
+    .hasil .top { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+    .hasil h3 { font-size: 34px; }
+    .steps { display: grid; grid-template-columns: repeat(6, 1fr); margin: 28px 0 10px; position: relative; }
+    .steps::before { content: ''; position: absolute; left: 8%; right: 8%; top: 31px; border-top: var(--bw) dashed var(--ink); }
+    .step { text-align: center; position: relative; }
+    .step .b { width: 64px; height: 64px; margin: 0 auto 10px; border: var(--bw) solid var(--ink); border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; }
+    .step .b .ico { width: 26px; height: 26px; }
+    .step.done .b { background: var(--teal); }
+    .step.now .b { background: var(--pink); box-shadow: var(--sh-s); transform: scale(1.08) rotate(-6deg); }
+    .step b.n { display: block; font-size: 15px; }
+    .step small { font-family: "Space Mono"; font-size: 11px; color: var(--muted); }
+    .rinci { display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; margin-top: 18px; }
+    .rinci .r { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 2px dotted var(--ink); }
+    .rinci .tot { font-family: "Space Mono"; font-weight: 700; font-size: 20px; }
+    footer { margin-top: 70px; background: var(--pink); border-top: var(--bw) solid var(--ink); padding: 30px 0; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; font-weight: 600; }
+    footer h3 { font-size: 30px; }
+    @media (max-width: 900px) {
+      .hero .wrap, .two, .rinci { grid-template-columns: 1fr; }
+      .lacak { transform: none; }
+      .o1, .tri { display: none; }
+    }
+    @media (max-width: 640px) {
+      .steps { grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+      .steps::before { left: 31px; right: auto; top: 10px; bottom: 10px; border-top: 0; border-left: var(--bw) dashed var(--ink); }
+      .step { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; text-align: left; }
+      .step .b { margin: 0; }
+      .hero { padding-bottom: 40px; }
+      .o3 { display: none; }
+      .blob { right: 6%; bottom: -30px; width: 60px; height: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav"><div class="wrap">
+    <div class="logo"><i id="logoIc"></i><span id="nama">Laundry</span></div>
+    <a class="btn sm y" id="btnWaTop" target="_blank" href="#">Chat kami</a>
+  </div></header>
+
+  <div class="hero">
+    <div class="tri"></div>
+    <div class="wrap">
+      <div>
+        <div class="orn o2" id="orn2"></div>
+        <h1>Cucian numpuk?<br><span class="hl">Serahin</span> ke <span class="pk">kami.</span></h1>
+        <p class="lead">Cuci, kering, setrika, wangi. Pantau status cucianmu dari HP kapan saja, atau minta kami jemput ke rumah.</p>
+        <div class="meta" id="meta"></div>
+        <div class="blob"></div>
+      </div>
+      <div style="position:relative">
+        <div class="orn o3" id="orn3"></div>
+        <div class="card lacak">
+          <div class="sticker">LACAK CUCIAN</div>
+          <h2>Cucianku sudah sampai mana?</h2>
+          <div class="muted">Masukkan nomor nota dan 4 digit terakhir nomor HP kamu.</div>
+          <form id="fLacak">
+            <label class="field"><span>Nomor nota</span><input class="input mono" name="nota" placeholder="LD-261020-001" required style="text-transform:uppercase" value="<?= notaAwal ?>"></label>
+            <label class="field"><span>4 digit terakhir HP</span><input class="input mono" name="empat" inputmode="numeric" maxlength="4" placeholder="1234" required></label>
+            <button class="btn" id="btnLacak"><span id="icLacak"></span>Cek status</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip"><div class="wrap">
+    <div class="live"><i></i> Di dalam toko sekarang</div>
+    <div class="mesin" id="mesin"></div>
+  </div></div>
+
+  <div class="wrap">
+    <div id="hasil"></div>
+
+    <section>
+      <div class="shead"><div><h2>Daftar harga</h2><p>Harga kiloan dihitung minimal <b id="minKg">2</b> kg. Durasi dihitung sejak cucian diterima.</p></div><div class="orn" style="position:static" id="orn4"></div></div>
+      <div class="harga" id="harga"></div>
+    </section>
+
+    <section>
+      <div class="two">
+        <div class="card calc">
+          <h3><i id="icCalc"></i>Hitung kira-kira</h3>
+          <div class="muted">Perkiraan biaya sebelum datang. Tagihan final mengikuti timbangan di toko.</div>
+          <div class="crow"><select class="input" id="cLay"></select><input class="input mono" id="cQty" type="number" min="0.5" step="0.5" value="3"></div>
+          <div class="ctotal"><span>Perkiraan</span><b id="cTotal">Rp0</b></div>
+          <div class="muted mono" style="font-size:13px" id="cInfo"></div>
+        </div>
+        <div class="card jemput" id="boxJemput">
+          <h3><i id="icTruck"></i>Minta dijemput</h3>
+          <form id="fJemput" style="display:grid;gap:12px" autocomplete="off">
+            <label class="hp">Situs <input name="situs" tabindex="-1"></label>
+            <div class="grid2">
+              <label class="field"><span>Nama</span><input class="input" name="nama" required maxlength="60"></label>
+              <label class="field"><span>No WhatsApp</span><input class="input" name="hp" inputmode="tel" required placeholder="08xx"></label>
+            </div>
+            <label class="field"><span>Alamat lengkap</span><textarea class="input" name="alamat" required maxlength="200" placeholder="Jalan, nomor rumah, patokan"></textarea></label>
+            <div class="grid2">
+              <label class="field"><span>Tanggal</span><input class="input" type="date" name="tanggal" required></label>
+              <label class="field"><span>Jam</span><select class="input" name="jam" required><option value="">Pilih jam</option><option>08:00 - 10:00</option><option>10:00 - 12:00</option><option>13:00 - 15:00</option><option>15:00 - 17:00</option><option>18:00 - 20:00</option></select></label>
+            </div>
+            <label class="field"><span>Catatan (opsional)</span><input class="input" name="catatan" maxlength="160" placeholder="misal: 2 kantong + 1 bed cover"></label>
+            <button class="btn t" id="btnJemput">Kirim permintaan</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer><div class="wrap"><h3 id="fNama"></h3><div id="fInfo"></div></div></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var P = null, URL_APP = '<?= urlApp ?>';
+    $('#logoIc').innerHTML = IK.droplet; $('#icLacak').innerHTML = IK.search; $('#icCalc').innerHTML = IK.wallet; $('#icTruck').innerHTML = IK.truck;
+    $('#orn2').innerHTML = ''; $('#orn3').innerHTML = ORN.dots('#3d5afe'); $('#orn4').innerHTML = ORN.zig('#ff5fa2') + ORN.squig('#12b5a5');
+    $('#orn3').style.cssText = 'top:-40px;right:-30px;z-index:-1';
+
+    rpc('getPublik').then(function (d) {
+      P = d;
+      $('#nama').textContent = d.nama; $('#fNama').textContent = d.nama; document.title = d.nama;
+      $('#meta').innerHTML = (d.jam ? '<span>' + IK.clock + esc(d.jam) + '</span>' : '') + (d.alamat ? '<span>' + IK.pin + esc(d.alamat) + '</span>' : '');
+      $('#fInfo').innerHTML = esc(d.alamat) + '<br>' + esc(d.jam);
+      var pesan = 'Halo ' + d.nama + ', saya mau tanya soal laundry.';
+      $('#btnWaTop').href = 'https://wa.me/' + d.wa + '?text=' + encodeURIComponent(pesan);
+      var warna = ['var(--lilac)', '#8fe3d9', 'var(--yellow)', '#ffc49c', 'var(--pink)'];
+      $('#mesin').innerHTML = d.antre.map(function (a, i) { return '<span><b style="background:' + warna[i] + '">' + a.n + '</b>' + esc(a.status) + '</span>'; }).join('') + '<span><b style="background:#fff">' + angka(d.hariIniKg) + '</b>kg masuk hari ini</span>';
+      $('#minKg').textContent = d.minimalKg;
+      $('#harga').innerHTML = d.layanan.map(function (l) {
+        return '<div class="card hc"><span class="kd">' + esc(l.kode) + '</span><h3>' + esc(l.nama) + '</h3><div class="muted">' + esc(l.ket) + '</div>' +
+          '<div class="pr">' + rupiah(l.harga) + '<small> /' + esc(l.satuan) + '</small></div><div class="du">' + IK.clock + (l.jam >= 24 ? Math.round(l.jam / 24 * 10) / 10 + ' hari' : l.jam + ' jam') + '</div></div>';
+      }).join('');
+      $('#cLay').innerHTML = d.layanan.map(function (l) { return '<option value="' + esc(l.kode) + '">' + esc(l.nama) + ' (' + esc(l.satuan) + ')</option>'; }).join('');
+      hitung();
+      $('#boxJemput').hidden = !d.jemput;
+      var f = $('#fJemput'); f.tanggal.min = d.hariIni; f.tanggal.value = d.hariIni;
+      if ($('#fLacak').nota.value) $('#fLacak').empat.focus();
+    }).catch(function (e) { toast(e.message, true); });
+
+    function hitung() {
+      var l = P.layanan.filter(function (x) { return x.kode === $('#cLay').value; })[0]; if (!l) return;
+      var q = Math.max(0, Number($('#cQty').value) || 0);
+      if (l.satuan === 'pcs') q = Math.round(q);
+      var tagih = l.satuan === 'kg' ? Math.max(q, P.minimalKg) : q;
+      $('#cTotal').textContent = rupiah(tagih * l.harga);
+      $('#cInfo').textContent = angka(tagih) + ' ' + l.satuan + ' x ' + rupiah(l.harga) + (l.satuan === 'kg' && q < P.minimalKg ? ' (minimal ' + P.minimalKg + ' kg)' : '') + ' / jadi dalam ' + (l.jam >= 24 ? Math.round(l.jam / 24 * 10) / 10 + ' hari' : l.jam + ' jam');
+    }
+    $('#cLay').onchange = function () { var l = P.layanan.filter(function (x) { return x.kode === $('#cLay').value; })[0]; $('#cQty').step = l.satuan === 'kg' ? '0.5' : '1'; if (l.satuan === 'pcs') $('#cQty').value = 1; hitung(); };
+    $('#cQty').oninput = hitung;
+
+    $('#fLacak').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnLacak'); b.disabled = true;
+      rpc('lacak', f.nota.value, f.empat.value).then(tampil).catch(function (e) { $('#hasil').innerHTML = ''; toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+
+    function tampil(o) {
+      var urut = ['Diterima', 'Dicuci', 'Dikeringkan', 'Disetrika', 'Siap Diambil', 'Diambil'], waktu = {};
+      o.riwayat.forEach(function (r) { waktu[r.status] = r.waktu; });
+      var langkah = urut.map(function (s, i) {
+        var cls = i < o.langkah ? 'done' : i === o.langkah ? 'now' : '';
+        return '<div class="step ' + cls + '"><div class="b">' + IK_STATUS[s] + '</div><div><b class="n">' + esc(s) + '</b><small>' + (waktu[s] ? esc(tglJam(waktu[s])) : (i === 4 ? 'perkiraan ' + esc(tglJam(o.estimasi)) : '&nbsp;')) + '</small></div></div>';
+      }).join('');
+      var judul = o.status === 'Siap Diambil' ? 'Cucianmu sudah siap diambil!' : o.status === 'Diambil' ? 'Sudah diambil. Terima kasih!' : 'Sedang ' + o.status.toLowerCase() + '...';
+      $('#hasil').innerHTML = '<div class="card hasil"><div class="top"><div><div class="mono muted">' + esc(o.nota) + ' &middot; ' + esc(o.nama) + '</div><h3>' + esc(judul) + '</h3></div>' +
+        '<span class="pill ' + (o.sisa ? 'utang' : 'lunas') + '">' + (o.sisa ? 'Sisa ' + rupiah(o.sisa) : 'LUNAS') + '</span></div>' +
+        '<div class="steps">' + langkah + '</div>' +
+        '<div class="rinci"><div>' + o.item.map(function (i) { return '<div class="r"><span>' + esc(i.nama) + ' <span class="mono muted">' + angka(i.qty) + ' ' + esc(i.satuan) + '</span></span><span class="mono">' + rupiah(i.subtotal) + '</span></div>'; }).join('') +
+        (o.diskon ? '<div class="r"><span>Diskon</span><span class="mono">-' + rupiah(o.diskon) + '</span></div>' : '') +
+        '<div class="r tot"><span>Total</span><span>' + rupiah(o.total) + '</span></div></div>' +
+        '<div><div class="r"><span>Masuk</span><b>' + esc(tglJam(o.masuk)) + '</b></div><div class="r"><span>Perkiraan jadi</span><b>' + esc(tglJam(o.estimasi)) + '</b></div>' +
+        (o.parfum ? '<div class="r"><span>Parfum</span><b>' + esc(o.parfum) + '</b></div>' : '') + '<div class="r"><span>Sudah dibayar</span><b>' + rupiah(o.dibayar) + '</b></div></div></div></div>';
+      $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $('#fJemput').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnJemput'), data = {};
+      ['situs', 'nama', 'hp', 'alamat', 'tanggal', 'jam', 'catatan'].forEach(function (n) { data[n] = f[n].value; });
+      b.disabled = true;
+      rpc('pesanJemput', data).then(function (r) {
+        var nama = data.nama; f.reset(); f.tanggal.value = P.hariIni;
+        var pesan = 'Halo, saya ' + nama + ' sudah pesan jemput laundry (' + r.id + ') tanggal ' + r.tanggal + ' jam ' + r.jam + '.';
+        $('#boxJemput').querySelector('form').insertAdjacentHTML('afterend', '<div class="card" style="padding:16px;background:var(--yellow);box-shadow:var(--sh-s)"><b>Permintaan terkirim (' + esc(r.id) + ').</b> Kurir akan datang ' + esc(tglJam(r.tanggal)) + ', ' + esc(r.jam) + '. <a class="btn sm w" style="margin-top:10px" target="_blank" href="https://wa.me/' + esc(r.wa) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'Konfirmasi via WA</a></div>');
+        toast('Permintaan jemput terkirim.');
+      }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+  </script>
+</body>
+</html>
